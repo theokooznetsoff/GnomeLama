@@ -7,6 +7,8 @@
  * @author theokooznetsoff
  * @license MIT
  */
+import Meta from "gi://Meta";
+import Shell from "gi://Shell";
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
 
@@ -23,9 +25,21 @@ export default class LinuxCopilotExtension extends Extension {
       chat: this._chat,
     });
     Main.panel.addToStatusArea(this.uuid, this._indicator);
+
+    // The shortcut opens the panel, or closes it when it is open. GNOME
+    // follows changes to the setting by itself.
+    Main.wm.addKeybinding(
+      "toggle-panel-shortcut",
+      this._settings,
+      Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+      Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+      () => this._indicator?.toggle()
+    );
   }
 
   disable() {
+    Main.wm.removeKeybinding("toggle-panel-shortcut");
+
     this._indicator?.destroy();
     this._indicator = null;
 

@@ -80,6 +80,10 @@ export default class GnomeLamaPreferences extends ExtensionPreferences {
         _("Scale factor for the send button icon"), 0.5, 1.5, 0.1, 1)
     );
 
+    const shortcuts = this._addGroup(page, _("Keyboard Shortcut"));
+    keys.push(this._addShortcutRow(window, shortcuts, settings, "toggle-panel-shortcut",
+      _("Open and Close Panel"), _("Opens the chat panel, or closes it when it is open")));
+
     const display = this._addGroup(page, _("Display Position"));
     keys.push(
       this._addSpinRow(display, settings, "monitor-index", _("Monitor"),
@@ -236,6 +240,69 @@ export default class GnomeLamaPreferences extends ExtensionPreferences {
     row.add_suffix(button);
     group.add(row);
     return key;
+  }
+
+  /**
+   * A row showing a keyboard shortcut. Clicking it asks for a new one.
+   * @param {Adw.PreferencesWindow} window - Preferences window
+   * @param {Adw.PreferencesGroup} group - Group to add the row to
+   * @param {Gio.Settings} settings - Extension settings
+   * @param {string} key - String-array setting holding the shortcut
+   * @param {string} title - Row title
+   * @param {string} subtitle - Row subtitle
+   * @returns {string} The key
+   */
+  _addShortcutRow(window, group, settings, key, title, subtitle) {
+    const label = new Gtk.ShortcutLabel({ disabled_text: _("Disabled"), valign: Gtk.Align.CENTER });
+    const sync = () => {
+      label.accelerator = settings.get_strv(key)[0] ?? "";
+    };
+    sync();
+    const changedId = settings.connect(`changed::${key}`, sync);
+    label.connect("destroy", () => settings.disconnect(changedId));
+
+    const row = new Adw.ActionRow({ title, subtitle, activatable: true });
+    row.add_suffix(label);
+    row.connect("activated", () => this._askForShortcut(window, settings, key, title));
+    group.add(row);
+    return key;
+  }
+
+  /**
+   * Waits for the user to press a new shortcut. Escape cancels and
+   * Backspace disables the shortcut.
+   */
+  _askForShortcut(window, settings, key, title) {
+    const status = new Adw.StatusPage({
+      icon_name: "preferences-desktop-keyboard-shortcuts-symbolic",
+      title: _("Press a new shortcut"),
+      description: _("Press Esc to cancel or Backspace to turn the shortcut off"),
+    });
+    const dialog = new Adw.Dialog({ title, content_width: 400, child: status });
+
+    const controller = new Gtk.EventControllerKey();
+    controller.connect("key-pressed", (_controller, keyval, keycode, state) => {
+      const mods = state & Gtk.accelerator_get_default_mod_mask();
+      if (!mods && keyval === Gdk.KEY_Escape) {
+        dialog.close();
+        return Gdk.EVENT_STOP;
+      }
+      if (!mods && keyval === Gdk.KEY_BackSpace) {
+        settings.set_strv(key, []);
+        dialog.close();
+        return Gdk.EVENT_STOP;
+      }
+      // Wait for a real key, not just Ctrl, Super, …; plain letters need a modifier
+      const lower = Gdk.keyval_to_lower(keyval);
+      if (!Gtk.accelerator_valid(lower, mods) || (!mods && Gdk.keyval_to_unicode(lower))) {
+        return Gdk.EVENT_STOP;
+      }
+      settings.set_strv(key, [Gtk.accelerator_name_with_keycode(null, lower, keycode, mods)]);
+      dialog.close();
+      return Gdk.EVENT_STOP;
+    });
+    dialog.add_controller(controller);
+    dialog.present(window);
   }
 
   _addPositionRow(group, settings) {

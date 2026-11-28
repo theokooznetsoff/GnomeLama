@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
   <schema id="org.gnome.shell.extensions.linux-copilot" path="/org/gnome/shell/extensions/linux-copilot/">
+    <key name="toggle-panel-shortcut" type="as">
+      <default><![CDATA[['<Super>c']]]></default>
+      <summary>Open and close the panel</summary>
+      <description>Keyboard shortcut that opens the chat panel, or closes it when it is open. An empty list disables it.</description>
+    </key>
     <key name="panel-width-fraction" type="d">
       <default>0.11</default>
       <summary>Panel Width Fraction</summary>
