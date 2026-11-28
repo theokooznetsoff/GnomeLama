@@ -1,0 +1,383 @@
+/* Linux Copilot chat panel. Colors that come from the settings are set inline. */
+
+.copilot-indicator {
+  font-weight: bold;
+  padding: 0 4px;
+}
+
+.copilot-panel {
+  border-color: rgba(255, 255, 255, 0.08);
+  font-size: 10.5pt;
+}
+
+/* Header */
+.copilot-header {
+  spacing: 2px;
+}
+
+.copilot-header .copilot-icon-button {
+  padding: 3px;
+}
+
+.copilot-model-button {
+  border-radius: 8px;
+  padding: 2px 8px;
+}
+
+.copilot-model-button > StBoxLayout {
+  spacing: 6px;
+}
+
+.copilot-model-label {
+  font-weight: bold;
+}
+
+.copilot-icon-button {
+  border-radius: 999px;
+  padding: 8px;
+}
+
+.copilot-model-button:hover,
+.copilot-icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.copilot-model-button:active,
+.copilot-icon-button:active {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Conversation: a thin scrollbar on the panel's edge. Messages fade out
+   under the header and above the message box instead of a divider line. */
+.copilot-messages {
+  spacing: 10px;
+}
+
+.copilot-scroll {
+  -st-vfade-offset: 28px;
+}
+
+/* The scrollbar is only the bar: no trough or transparent border around it */
+.copilot-scroll StScrollBar,
+.copilot-entry-scroll StScrollBar {
+  min-width: 6px;
+  width: 6px;
+  padding: 0;
+  margin: 0;
+}
+
+.copilot-scroll StScrollBar StBin#trough,
+.copilot-entry-scroll StScrollBar StBin#trough {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+}
+
+.copilot-scroll StScrollBar StButton#vhandle,
+.copilot-entry-scroll StScrollBar StButton#vhandle {
+  min-width: 6px;
+  margin: 0;
+  border: none;
+  border-radius: 3px;
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.copilot-scroll StScrollBar StButton#vhandle:hover,
+.copilot-entry-scroll StScrollBar StButton#vhandle:hover {
+  background-color: rgba(255, 255, 255, 0.4);
+}
+
+.copilot-bubble {
+  padding: 10px 14px;
+  border-radius: 18px;
+  spacing: 6px;
+}
+
+.copilot-user {
+  border-radius: 18px 18px 4px 18px;
+  margin-left: 32px;
+}
+
+.copilot-reply {
+  border-radius: 18px 18px 18px 4px;
+}
+
+.copilot-text {
+  line-height: 1.4;
+}
+
+.copilot-attachment-line {
+  font-size: 9pt;
+  opacity: 0.8;
+}
+
+.copilot-notice {
+  font-size: 9pt;
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.65);
+  padding: 2px 6px;
+}
+
+/* Typing indicator: pulsing dots */
+.copilot-typing {
+  spacing: 5px;
+  padding: 4px 0;
+}
+
+.copilot-typing-text {
+  font-style: italic;
+  color: rgba(255, 255, 255, 0.75);
+  margin-right: 2px;
+}
+
+.copilot-typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.9);
+}
+
+.copilot-heading {
+  font-weight: bold;
+  padding-top: 4px;
+}
+
+.copilot-h1 { font-size: 14pt; }
+.copilot-h2 { font-size: 12.5pt; }
+.copilot-h3 { font-size: 11pt; }
+
+.copilot-quote {
+  border-left: 3px solid rgba(255, 255, 255, 0.4);
+  padding-left: 10px;
+  font-style: italic;
+}
+
+.copilot-rule {
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.2);
+  margin: 4px 0;
+}
+
+.copilot-list {
+  spacing: 2px;
+}
+
+.copilot-list-marker {
+  min-width: 20px;
+  font-weight: bold;
+}
+
+/* Code blocks and edited files: near-black, whatever the bubble color */
+.copilot-code {
+  background-color: #16181d;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.copilot-code-header {
+  spacing: 4px;
+  padding: 4px 6px 4px 10px;
+  background-color: #21252b;
+  border-radius: 9px 9px 0 0;
+}
+
+.copilot-code-title {
+  font-size: 9pt;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.copilot-code-text {
+  font-family: monospace;
+  color: #d7dae0;
+  font-size: 9.5pt;
+  padding: 8px 10px;
+}
+
+.copilot-small-button {
+  font-size: 8.5pt;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.copilot-small-button:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.copilot-run {
+  background-color: rgba(46, 125, 50, 0.85);
+}
+
+.copilot-run:hover {
+  background-color: rgba(56, 142, 60, 1);
+}
+
+/* Composer */
+.copilot-composer {
+  border-radius: 18px;
+  padding: 8px 4px 6px 8px;
+  spacing: 4px;
+}
+
+.copilot-chips {
+  padding: 4px 4px 6px 4px;
+}
+
+/* Attachments: square tiles, all the same size */
+.copilot-tile {
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.copilot-tile-editable {
+  border-color: rgba(215, 124, 25, 0.9);
+}
+
+.copilot-tile-image {
+  border-radius: 11px;
+  background-size: cover;
+  background-position: center;
+}
+
+.copilot-tile-content {
+  spacing: 4px;
+  padding: 6px;
+}
+
+.copilot-tile-name {
+  font-size: 8pt;
+}
+
+.copilot-tile-remove {
+  margin: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+}
+
+.copilot-tile-remove:hover {
+  background-color: rgba(0, 0, 0, 0.85);
+}
+
+.copilot-file-label {
+  spacing: 6px;
+}
+
+.copilot-entry,
+.copilot-entry:focus,
+.copilot-entry:hover {
+  background-color: transparent;
+  border: none;
+  box-shadow: none;
+  /* Room on the right for the scrollbar that floats over long messages */
+  padding: 6px 14px 6px 6px;
+  caret-color: currentColor;
+}
+
+.copilot-composer-buttons {
+  spacing: 4px;
+  padding-right: 4px;
+}
+
+/* The send icon has no circle behind it, only a brighter hover */
+.copilot-send,
+.copilot-send:hover,
+.copilot-send:active {
+  background-color: transparent;
+}
+
+.copilot-send {
+  opacity: 220;
+}
+
+.copilot-send:hover {
+  opacity: 255;
+}
+
+/* Dialog */
+.copilot-dialog-overlay {
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.copilot-dialog {
+  background-color: #2b2b2b;
+  border-radius: 16px;
+  padding: 18px;
+  spacing: 10px;
+  margin: 16px;
+  max-width: 420px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.copilot-dialog-title {
+  font-weight: bold;
+  font-size: 11.5pt;
+}
+
+.copilot-dialog-buttons {
+  spacing: 6px;
+  padding-top: 6px;
+}
+
+.copilot-dialog-button {
+  padding: 6px 14px;
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.copilot-dialog-button:hover,
+.copilot-dialog-button:focus {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* Menus: the colors come from the message box settings */
+.copilot-menu .popup-menu-content {
+  border-radius: 16px;
+  border: none;
+  padding: 6px;
+}
+
+.copilot-menu .popup-menu-item {
+  border-radius: 10px;
+  padding: 8px 10px;
+  spacing: 8px;
+  color: inherit;
+}
+
+.copilot-menu .popup-menu-item:hover,
+.copilot-menu .popup-menu-item:focus,
+.copilot-menu .popup-menu-item:active {
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.copilot-menu .popup-separator-menu-item {
+  padding: 4px 10px;
+  font-size: 8.5pt;
+  font-weight: bold;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.copilot-menu .popup-sub-menu {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.copilot-menu-label {
+  min-width: 90px;
+}
+
+.copilot-menu-entry {
+  min-width: 120px;
+  border-radius: 8px;
+  border: none;
+  background-color: rgba(255, 255, 255, 0.08);
+  box-shadow: none;
+}
+
+.copilot-menu-about {
+  font-size: 9pt;
+}

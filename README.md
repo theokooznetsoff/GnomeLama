@@ -5,53 +5,65 @@
 GnomeLama is an integration between Ollama (the open source local ai project) and gnome. Trying to bring windows copilot to linux with more functionality.
 
 ## Features
-- Model selection (changing models)
-- Clearing history
-- Chat messaging
-- Chat panel
-- Running bash commands
-- Settings to change things
-- ChatGpt Api
-- Files
+- Chat panel with streamed replies from Ollama, OpenAI (Responses API) or Google Gemini
+- Model picker grouped by provider, new chat, quick settings and chat export
+- Attach text files, documents (PDF, Word, ODT, RTF) and images; images are sent to the model as real images
+- Paste long text with Ctrl+V to attach it as a file
+- Let the model edit attached files: it returns the new content, which you can copy, save or apply
+- Copy code blocks, and run bash blocks in a terminal with Execute
 
 ## Known Issues
 
--File response, some models do not follow the proper formatting, and sometimes use the formatting when they shouldn't
-
--When opening the chat panel for the first time, the input field is unselectable unless you open and close the panel or go into overview
-
--Weird compression of long AI response text and code blocks
-
-If you find any other issues, please make an issue request in the issues tab.
-
-
-## Features In Progress
-
-- File editing
-- Tutorial/showcase video
+If you find an issue, please open one in the issues tab.
 
 ## Installation
 
 > [!NOTE]
-> This extension is only for Gnome (desktop environment) on Linux.
+> This extension is only for GNOME (desktop environment) on Linux. It supports GNOME Shell 48, 49, 50 and 51.
 
 1. Clone this repository to your GNOME extensions directory:
    ```bash
-   git clone https://github.com/TheoThePerson/GnomeLama.git ~/.local/share/gnome-shell/extensions/linux-copilot@TheoThePerson
+   git clone https://github.com/theokooznetsoff/GnomeLama.git ~/.local/share/gnome-shell/extensions/linux-copilot@theokooznetsoff
    ```
-2. Enable the extension:
+2. Compile the settings schema:
    ```bash
-   gnome-extensions enable GnomeLama
+   glib-compile-schemas ~/.local/share/gnome-shell/extensions/linux-copilot@theokooznetsoff/schemas/
    ```
-3. (Optional) Restart GNOME Shell (Alt + F2, then type `r` and press Enter).
+3. Log out and back in (on Wayland GNOME Shell only picks up new extensions after a new login).
+4. Enable the extension:
+   ```bash
+   gnome-extensions enable linux-copilot@theokooznetsoff
+   ```
+
+The file picker and "Save As" use `zenity`, and the "Execute" button for bash code blocks opens Ptyxis, GNOME Console, GNOME Terminal or `x-terminal-emulator`, whichever is installed.
+
+### Upgrading from `linux-copilot@TheoThePerson`
+
+The extension ID and settings schema changed (`org.gnome.shell.extensions.gnomelama` is now `org.gnome.shell.extensions.linux-copilot`). To keep your old settings, run this once after installing the new version:
+
+```bash
+dconf dump /org/gnome/shell/extensions/gnomelama/ | dconf load /org/gnome/shell/extensions/linux-copilot/
+```
+
+Then disable and remove the old `linux-copilot@TheoThePerson` extension.
+
+### Packaging for extensions.gnome.org
+
+```bash
+gnome-extensions pack --force \
+  --extra-source=lib --extra-source=services \
+  --extra-source=ui --extra-source=icons
+```
+
+This leaves out the development files (`README.md`, `eslint.config.mjs`).
 
 ## Screenshots
 
 ![image](https://github.com/user-attachments/assets/311f6fe3-bd67-41a3-841b-c43ab9110d39)
 
-## Document Format Support
+## Attachments
 
-The extension now supports viewing various document formats beyond simple text files:
+Click the paperclip to attach a file. Text files can be attached read-only, or with edits allowed: the model then answers with the full new content of each file it changed, and an **Apply** button writes it back. Images (PNG, JPEG, WebP, GIF, and BMP/SVG/TIFF converted to PNG) are sent to vision models directly. Documents are converted to text first:
 
 - Text files (.txt, .md, .json, .xml, .html, etc.)
 - Word documents (.doc, .docx)
@@ -109,7 +121,7 @@ If you want a model or platform integrated that is not available yet, please fee
 
 ## Star History
 
-[![Star History Chart](https://api.star-history.com/svg?repos=TheoThePerson/GnomeLama&type=Date)](https://star-history.com/#TheoThePerson/GnomeLama&Date)
+[![Star History Chart](https://api.star-history.com/svg?repos=theokooznetsoff/GnomeLama&type=Date)](https://star-history.com/#theokooznetsoff/GnomeLama&Date)
 
 
 ## License

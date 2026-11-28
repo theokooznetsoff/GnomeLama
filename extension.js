@@ -1,37 +1,37 @@
 /**
- * Linux Copilot - GNOME Shell Extension
+ * Linux Copilot (GnomeLama) - GNOME Shell Extension
  *
- * A GNOME extension that integrates AI capabilities directly into the desktop environment.
- * Supports both local AI models via Ollama and cloud-based models via OpenAI.
+ * Integrates AI chat into the desktop. Supports local models via Ollama and
+ * cloud models via OpenAI and Google Gemini.
  *
- * @author TheoThePerson
+ * @author theokooznetsoff
  * @license MIT
  */
-
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
 import * as Main from "resource:///org/gnome/shell/ui/main.js";
-import * as ExtensionManager from "./lib/extensionManager.js";
-import { cleanupOnDisable } from "./services/messaging.js";
-import { Indicator } from "./ui/mainPanel.js";
+
+import { ChatService } from "./services/chat.js";
+import { Indicator } from "./ui/indicator.js";
 
 export default class LinuxCopilotExtension extends Extension {
   enable() {
-      ExtensionManager.init(this);
-      this._indicator = new Indicator(this);
-      Main.panel.addToStatusArea(this.metadata.uuid, this._indicator);
+    this._settings = this.getSettings();
+    this._chat = new ChatService(this._settings);
+    this._indicator = new Indicator({
+      extension: this,
+      settings: this._settings,
+      chat: this._chat,
+    });
+    Main.panel.addToStatusArea(this.uuid, this._indicator);
   }
 
   disable() {
-    this._cleanup();
-  }
+    this._indicator?.destroy();
+    this._indicator = null;
 
-  _cleanup() {
-    if (this._indicator) {
-      this._indicator.destroy();
-      this._indicator = null;
-    }
+    this._chat?.destroy();
+    this._chat = null;
 
-    ExtensionManager.cleanup();
-    cleanupOnDisable();
+    this._settings = null;
   }
 }

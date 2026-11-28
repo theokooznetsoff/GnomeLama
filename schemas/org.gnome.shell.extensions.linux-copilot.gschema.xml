@@ -1,15 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <schemalist>
-  <schema id="org.gnome.shell.extensions.gnomelama" path="/org/gnome/shell/extensions/gnomelama/">
+  <schema id="org.gnome.shell.extensions.linux-copilot" path="/org/gnome/shell/extensions/linux-copilot/">
     <key name="panel-width-fraction" type="d">
       <default>0.11</default>
       <summary>Panel Width Fraction</summary>
       <description>Defines the fraction of screen width occupied by the panel.</description>
-    </key>
-    <key name="input-field-height-fraction" type="d">
-      <default>0.032</default>
-      <summary>Input Field Height Fraction</summary>
-      <description>Height of the input field as a fraction of screen height.</description>
     </key>
     <key name="padding-fraction-x" type="d">
       <default>0.04</default>
@@ -57,14 +52,9 @@
       <description>The default AI model to use for conversations.</description>
     </key>
     <key name="api-endpoint" type="s">
-      <default>"http://localhost:11434/api/generate"</default>
-      <summary>API Endpoint</summary>
-      <description>The API endpoint for the Ollama service.</description>
-    </key>
-    <key name="models-api-endpoint" type="s">
-      <default>"http://localhost:11434/api/tags"</default>
-      <summary>Models API Endpoint</summary>
-      <description>The API endpoint for fetching available models.</description>
+      <default>"http://localhost:11434"</default>
+      <summary>Ollama URL</summary>
+      <description>Address of the Ollama server.</description>
     </key>
     <key name="temperature" type="d">
       <default>0.7</default>
@@ -92,9 +82,9 @@
       <description>Background opacity of the panel (0.0-1.0, where 1.0 is fully opaque).</description>
     </key>
     <key name="file-box-size" type="d">
-      <default>100</default>
-      <summary>File Box Size</summary>
-      <description>Size of the file box in pixels.</description>
+      <default>64</default>
+      <summary>Image Preview Size</summary>
+      <description>Size of image previews in the message box, in pixels.</description>
     </key>
     <key name="input-container-background-color" type="s">
       <default>"#212121"</default>
@@ -152,12 +142,12 @@
       <description>Color of shadows for message bubbles.</description>
     </key>
     <key name="message-shadow-opacity" type="d">
-      <default>0.6</default>
+      <default>0.25</default>
       <summary>Message Shadow Opacity</summary>
       <description>Opacity of shadows for message bubbles (0.0-1.0).</description>
     </key>
     <key name="message-shadow-blur" type="d">
-      <default>12.0</default>
+      <default>8.0</default>
       <summary>Message Shadow Blur</summary>
       <description>Blur radius for shadows on message bubbles in pixels.</description>
     </key>
@@ -167,7 +157,7 @@
       <description>Horizontal offset for shadows on message bubbles in pixels.</description>
     </key>
     <key name="message-shadow-offset-y" type="d">
-      <default>1.5</default>
+      <default>2.0</default>
       <summary>Message Shadow Offset Y</summary>
       <description>Vertical offset for shadows on message bubbles in pixels.</description>
     </key>

@@ -29,19 +29,12 @@ export default [
     languageOptions: {
       globals: {
         global: "readonly",
-        console: "readonly", // add console as a readonly global
-        // GJS globals for GNOME extensions
-        imports: "readonly",
-        Extension: "readonly",
-        Me: "readonly",
-        Main: "readonly",
-        St: "readonly",
-        GLib: "readonly",
-        Gio: "readonly",
-        GObject: "readonly",
-        Clutter: "readonly",
+        console: "readonly",
+        // Modules must be imported explicitly (gi:// and resource:// imports)
+        TextEncoder: "readonly",
+        TextDecoder: "readonly",
       },
-      ecmaVersion: 2020,
+      ecmaVersion: 2022,
       sourceType: "module",
     },
     rules: {
