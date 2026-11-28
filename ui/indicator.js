@@ -105,7 +105,7 @@ export const Indicator = GObject.registerClass(
       column.add_child(this._scroll);
       column.add_child(this._composer.actor);
       this._panel.add_child(column);
-      Main.layoutManager.addChrome(this._panel, { affectsInputRegion: true });
+      Main.layoutManager.addChrome(this._panel);
 
       this._clearButton.connect("clicked", () => this._clearChat());
       this._saveButton.connect("clicked", () => this._saveChat());
