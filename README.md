@@ -44,7 +44,7 @@ If you find an issue, please open one in the issues tab.
 ## Installation
 
 > [!NOTE]
-> This extension is only for GNOME (desktop environment) on Linux. It supports GNOME Shell 48, 49, 50 and 51.
+> This extension is only for GNOME (desktop environment) on Linux. It supports and has been tested on GNOME Shell 48, 49, 50 and 51.
 
 1. Clone this repository to your GNOME extensions directory:
    ```bash
