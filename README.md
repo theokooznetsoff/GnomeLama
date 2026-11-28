@@ -9,7 +9,7 @@ GnomeLama is an AI chat panel for the GNOME desktop, in the spirit of Windows Co
 ## Features
 
 ### Chat
-- Replies stream in as they are written, with a pulsing indicator while the model is thinking
+- Replies stream in as they are written, with a indicator while the model is thinking
 - Markdown in replies: headings, lists, quotes, bold, italics and inline code
 - Code blocks with syntax colors and a **Copy** button; bash blocks also get **Execute**, which runs them in a terminal (only when you press it)
 - Long messages grow the message box, then scroll; Shift+Enter or Ctrl+Enter adds a new line
