@@ -47,8 +47,6 @@ export default class GnomeLamaPreferences extends ExtensionPreferences {
     window.add(this._createApiPage(window, settings));
   }
 
-  // ---------------------------------------------------------------- pages
-
   _createAppearancePage(window, settings) {
     const page = new Adw.PreferencesPage({
       title: _("Appearance"),
@@ -178,8 +176,6 @@ export default class GnomeLamaPreferences extends ExtensionPreferences {
     this._addRestoreDefaultsGroup(page, window, settings, keys, _("API"));
     return page;
   }
-
-  // ---------------------------------------------------------------- rows
 
   _addGroup(page, title, description = null) {
     const group = new Adw.PreferencesGroup({ title });

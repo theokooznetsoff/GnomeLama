@@ -1,12 +1,3 @@
-/**
- * Linux Copilot (GnomeLama) - GNOME Shell Extension
- *
- * Integrates AI chat into the desktop. Supports local models via Ollama and
- * cloud models via OpenAI and Google Gemini.
- *
- * @author theokooznetsoff
- * @license MIT
- */
 import Meta from "gi://Meta";
 import Shell from "gi://Shell";
 import { Extension } from "resource:///org/gnome/shell/extensions/extension.js";
@@ -26,8 +17,6 @@ export default class LinuxCopilotExtension extends Extension {
     });
     Main.panel.addToStatusArea(this.uuid, this._indicator);
 
-    // The shortcut opens the panel, or closes it when it is open. GNOME
-    // follows changes to the setting by itself.
     Main.wm.addKeybinding(
       "toggle-panel-shortcut",
       this._settings,

@@ -110,7 +110,8 @@ function runInTerminal(script) {
  * A code block or file with a header of buttons
  * @param {string} title - Language or file name
  * @param {string} text - Content
- * @param {St.Button[]} buttons - Header buttons after Copy
+ * @param {St.Button[]} [buttons] - Header buttons after Copy
+ * @param {string} [lang] - Language for highlighting, if not the title
  * @returns {St.BoxLayout} The block
  */
 function codeCard(title, text, buttons = [], lang = "") {

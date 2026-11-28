@@ -45,19 +45,15 @@ export class ChatService {
   constructor(settings) {
     this._settings = settings;
     this._history = [];
-    this._providers = new Map(); // model id -> provider
+    this._providers = new Map();
     this._cancellable = null;
     this._listCancellable = null;
+    this._titleCancellable = null;
   }
 
   /** @returns {object[]} The conversation so far */
   get history() {
     return this._history;
-  }
-
-  /** @returns {boolean} Whether a reply is streaming */
-  get busy() {
-    return this._cancellable !== null;
   }
 
   /** @returns {string} The selected model */

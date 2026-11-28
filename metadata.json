@@ -3,8 +3,8 @@
     "name": "GnomeLama",
     "description": "An AI chat panel for the GNOME desktop.\n\n* Chat with local models through Ollama (https://ollama.com/), or with OpenAI and Google Gemini using your own API key\n* Attach text files, documents and images to a message\n* Run bash code blocks from a reply in a terminal (only when you press Execute)\n\nModels such as Qwen (Ollama), ChatGPT or Gemini give the best results.\n\nClipboard: pressing Ctrl+V in the chat reads the clipboard; longer pasted text is attached as a file. The Copy buttons write to the clipboard. Clipboard data is only sent to the model you choose, and only when you send a message.",
     "version-name": "4",
-    "shell-version": ["48", "49", "50", "51"],
+    "shell-version": ["48", "49", "50"],
     "settings-schema": "org.gnome.shell.extensions.linux-copilot",
-    "url": "https://github.com/theokooznetsoff/GnomeLama",
+    "url": "https://github.com/TheoThePerson/GnomeLama",
     "gettext-domain": "gnome-lama"
 }

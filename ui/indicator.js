@@ -10,7 +10,8 @@ import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 
 import { rgba } from "../lib/colors.js";
-import { chooseSavePath, writeText } from "../lib/files.js";
+import { chooseSavePath, closeFileDialogs, writeText } from "../lib/files.js";
+import { isCancelled } from "../lib/gio.js";
 import { deleteChat, listChats, loadChat, newChatId, saveChat } from "../lib/library.js";
 import { SourceTracker } from "../lib/sources.js";
 import { parseEdits } from "../services/chat.js";
@@ -67,7 +68,6 @@ export const Indicator = GObject.registerClass(
       });
       const column = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true });
 
-      // Header: model menu, save, library, new chat, settings
       this._modelLabel = new St.Label({ text: "Loading models…", y_align: Clutter.ActorAlign.CENTER, style_class: "copilot-model-label" });
       const modelBox = withChildren(new St.BoxLayout(), [this._modelLabel, new St.Icon({ icon_name: "pan-down-symbolic", icon_size: 12 })]);
       this._modelButton = new St.Button({ style_class: "copilot-model-button", child: modelBox, x_expand: true, x_align: Clutter.ActorAlign.START, can_focus: true });
@@ -241,6 +241,7 @@ export const Indicator = GObject.registerClass(
         this._showNotice(`Could not save the chat: ${error.message}`);
         return;
       }
+      if (!this._chat) return;
       this._savedChat = { ...chat, length: history.length };
       this._updateSaveIcon();
 
@@ -252,7 +253,7 @@ export const Indicator = GObject.registerClass(
         if (this._savedChat?.id === chat.id) this._savedChat.title = title;
         if (this._libraryMenu.isOpen) this._refreshLibrary();
       } catch (error) {
-        console.warn(`Linux Copilot: could not name the chat: ${error.message}`);
+        if (!isCancelled(error)) console.warn(`Linux Copilot: could not name the chat: ${error.message}`);
       }
     }
 
@@ -283,6 +284,7 @@ export const Indicator = GObject.registerClass(
           } catch (error) {
             this._showNotice(`Could not delete the chat: ${error.message}`);
           }
+          if (!this._chat) return;
           if (this._savedChat?.id === id) this._savedChat = null;
           this._updateSaveIcon();
           this._refreshLibrary();
@@ -322,7 +324,6 @@ export const Indicator = GObject.registerClass(
         }
       }
 
-      // Carry on with the model the chat was using
       if (saved.model) {
         this._chat.model = saved.model;
         this._modelLabel.text = modelLabel(saved.model);
@@ -424,9 +425,7 @@ export const Indicator = GObject.registerClass(
       // messages' right padding
       this._messages.set_style(`padding: 8px ${padX}px;`);
 
-      // Menus use the message box colors
       const menuBackground = rgba(s.get_string("input-container-background-color"), s.get_double("input-container-opacity"));
-      // Menus have no shadow
       for (const menu of [this._modelMenu, this._libraryMenu, this._settingsMenu]) {
         menu.box.set_style(`background-color: ${menuBackground}; color: ${s.get_string("text-color")}; box-shadow: none;`);
       }
@@ -445,6 +444,7 @@ export const Indicator = GObject.registerClass(
     }
 
     destroy() {
+      closeFileDialogs();
       this._sources.clear();
       this._settings.disconnect(this._settingsId);
       Main.layoutManager.disconnect(this._monitorsId);

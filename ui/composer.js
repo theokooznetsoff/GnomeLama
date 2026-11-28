@@ -103,7 +103,6 @@ export class Composer {
     this.actor.add_child(this._chips);
     this.actor.add_child(this._entryScroll);
     this.actor.add_child(row);
-    this.applyStyle();
   }
 
   /**
@@ -233,7 +232,7 @@ export class Composer {
       const path = await chooseFile();
       if (path) await this._attachPath(path);
     } catch (error) {
-      this._onNotice(error.message);
+      this._onNotice?.(error.message);
     }
   }
 
@@ -247,7 +246,7 @@ export class Composer {
       if (!this._entry) return;
       file = await loadAttachment(path);
     } catch (error) {
-      this._onNotice(error.message);
+      this._onNotice?.(error.message);
       return;
     }
 
