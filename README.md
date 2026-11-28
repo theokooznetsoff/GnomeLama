@@ -2,15 +2,40 @@
 
 # GnomeLama (Linux Copilot)
 
-GnomeLama is an integration between Ollama (the open source local ai project) and gnome. Trying to bring windows copilot to linux with more functionality.
+GnomeLama is an AI chat panel for the GNOME desktop, in the spirit of Windows Copilot. Click **AI** in the top bar to open a panel at the side of the screen, where you can chat with local models through [Ollama](https://ollama.com/), or with OpenAI and Google Gemini using your own API key.
+
+![GnomeLama chat panel next to the desktop](docs/screenshot.png)
 
 ## Features
-- Chat panel with streamed replies from Ollama, OpenAI (Responses API) or Google Gemini
-- Model picker grouped by provider, new chat, quick settings and chat export
-- Attach text files, documents (PDF, Word, ODT, RTF) and images; images are sent to the model as real images
-- Paste long text with Ctrl+V to attach it as a file
-- Let the model edit attached files: it returns the new content, which you can copy, save or apply
-- Copy code blocks, and run bash blocks in a terminal with Execute
+
+### Chat
+- Replies stream in as they are written, with a pulsing indicator while the model is thinking
+- Markdown in replies: headings, lists, quotes, bold, italics and inline code
+- Code blocks with syntax colors and a **Copy** button; bash blocks also get **Execute**, which runs them in a terminal (only when you press it)
+- Long messages grow the message box, then scroll; Shift+Enter or Ctrl+Enter adds a new line
+
+### Models
+- Ollama models, plus OpenAI and Gemini when an API key is set, all in one model menu
+- Search the model menu by model or provider name
+- A temperature and a system prompt you can change from the settings menu in the panel
+
+### Chat library
+- Save a chat with the save button in the panel header. The button shows a tick while the chat matches its saved copy
+- Saving the same chat again replaces its earlier save
+- Each saved chat is named automatically by the model used in that chat
+- Open the library to search, reopen or delete saved chats. Reopened chats carry on with the model they were using
+- Chats are stored as JSON files in `~/.local/share/linux-copilot/chats/`
+
+### Attachments
+- Attach text files, documents (PDF, Word, ODT, RTF) and images with the paperclip; images are sent to vision models as real images
+- Copy files in your file manager and press Ctrl+V in the message box to attach them
+- Pasting long text attaches it as a file instead of filling the message box
+- Let the model edit attached files: it returns the new content, which you can copy, save or apply to the file
+
+### Customisation
+- Panel width, position (left or right), monitor, padding and icon sizes
+- Colors and opacity of the panel, message box and both kinds of message, and message shadows
+- Export a chat as a text file
 
 ## Known Issues
 
@@ -56,10 +81,6 @@ gnome-extensions pack --force \
 ```
 
 This leaves out the development files (`README.md`, `eslint.config.mjs`).
-
-## Screenshots
-
-![image](https://github.com/user-attachments/assets/311f6fe3-bd67-41a3-841b-c43ab9110d39)
 
 ## Attachments
 

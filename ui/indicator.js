@@ -9,13 +9,15 @@ import * as Main from "resource:///org/gnome/shell/ui/main.js";
 import * as PanelMenu from "resource:///org/gnome/shell/ui/panelMenu.js";
 import * as PopupMenu from "resource:///org/gnome/shell/ui/popupMenu.js";
 
-import { rgba, shadowCss } from "../lib/colors.js";
+import { rgba } from "../lib/colors.js";
 import { chooseSavePath, writeText } from "../lib/files.js";
+import { deleteChat, listChats, loadChat, newChatId, saveChat } from "../lib/library.js";
 import { SourceTracker } from "../lib/sources.js";
+import { parseEdits } from "../services/chat.js";
 import { modelLabel } from "../services/providers.js";
 import { Composer } from "./composer.js";
 import { bubbleStyle, notice, reply, userMessage } from "./conversation.js";
-import { fillModelMenu, fillSettingsMenu } from "./menus.js";
+import { SearchableList, fillLibraryMenu, fillModelMenu, fillSettingsMenu } from "./menus.js";
 import { iconButton, withChildren } from "./widgets.js";
 
 export const Indicator = GObject.registerClass(
@@ -33,6 +35,8 @@ export const Indicator = GObject.registerClass(
       this._chat = chat;
       this._sources = new SourceTracker();
       this._notice = null;
+      // The library entry of the open chat, once it has been saved
+      this._savedChat = null;
 
       this.add_child(new St.Label({ text: "AI", y_align: Clutter.ActorAlign.CENTER, style_class: "copilot-indicator" }));
       this._buildPanel();
@@ -63,13 +67,16 @@ export const Indicator = GObject.registerClass(
       });
       const column = new St.BoxLayout({ orientation: Clutter.Orientation.VERTICAL, x_expand: true, y_expand: true });
 
-      // Header: model menu, new chat, settings
+      // Header: model menu, save, library, new chat, settings
       this._modelLabel = new St.Label({ text: "Loading models…", y_align: Clutter.ActorAlign.CENTER, style_class: "copilot-model-label" });
       const modelBox = withChildren(new St.BoxLayout(), [this._modelLabel, new St.Icon({ icon_name: "pan-down-symbolic", icon_size: 12 })]);
       this._modelButton = new St.Button({ style_class: "copilot-model-button", child: modelBox, x_expand: true, x_align: Clutter.ActorAlign.START, can_focus: true });
+      this._saveButton = iconButton({ icon: "document-save-symbolic", label: "Save chat to library" });
+      this._libraryButton = iconButton({ icon: "library-icon.svg", extensionPath: path, label: "Saved chats" });
       this._clearButton = iconButton({ icon: "trash-icon.svg", extensionPath: path, label: "New chat" });
       this._settingsButton = iconButton({ icon: "settings-icon.svg", extensionPath: path, label: "Settings" });
-      this._header = withChildren(new St.BoxLayout({ style_class: "copilot-header" }), [this._modelButton, this._clearButton, this._settingsButton]);
+      this._headerButtons = [this._saveButton, this._libraryButton, this._clearButton, this._settingsButton];
+      this._header = withChildren(new St.BoxLayout({ style_class: "copilot-header" }), [this._modelButton, ...this._headerButtons]);
 
       this._messages = new St.BoxLayout({ style_class: "copilot-messages", orientation: Clutter.Orientation.VERTICAL, x_expand: true });
       // The scrolled box must not have padding: GNOME works out which part of
@@ -101,6 +108,7 @@ export const Indicator = GObject.registerClass(
       Main.layoutManager.addChrome(this._panel, { affectsInputRegion: true });
 
       this._clearButton.connect("clicked", () => this._clearChat());
+      this._saveButton.connect("clicked", () => this._saveChat());
       this._createMenus();
     }
 
@@ -126,16 +134,13 @@ export const Indicator = GObject.registerClass(
       };
 
       this._modelMenu = menuFor(this._modelButton);
-      // Long model lists scroll
-      this._modelSection = new PopupMenu.PopupMenuSection();
-      this._modelMenu.addMenuItem(this._modelSection);
-      this._modelMenu.box.remove_child(this._modelSection.actor);
-      this._modelScroll = new St.ScrollView({
-        hscrollbar_policy: St.PolicyType.NEVER,
-        vscrollbar_policy: St.PolicyType.AUTOMATIC,
-        child: this._modelSection.actor,
+      this._modelList = new SearchableList(this._modelMenu, "Search models…");
+
+      this._libraryMenu = menuFor(this._libraryButton);
+      this._libraryList = new SearchableList(this._libraryMenu, "Search saved chats…");
+      this._libraryMenu.connect("open-state-changed", (_menu, open) => {
+        if (open) this._refreshLibrary();
       });
-      this._modelMenu.box.add_child(this._modelScroll);
 
       this._settingsMenu = menuFor(this._settingsButton);
       fillSettingsMenu(this._settingsMenu, {
@@ -171,7 +176,7 @@ export const Indicator = GObject.registerClass(
       const select = (model) => {
         this._chat.model = model;
         this._modelLabel.text = modelLabel(model);
-        fillModelMenu(this._modelSection, groups, model, (choice) => {
+        fillModelMenu(this._modelList, groups, model, (choice) => {
           select(choice);
           this._modelMenu.close();
         });
@@ -185,6 +190,8 @@ export const Indicator = GObject.registerClass(
       const answer = reply(this._settings, attachments.some((file) => file.editable));
       this._messages.add_child(answer.actor);
       this._composer.setBusy(true);
+      this._sending = true;
+      this._updateSaveIcon();
       this._scrollToEnd(true);
 
       try {
@@ -205,11 +212,130 @@ export const Indicator = GObject.registerClass(
         this._showNotice(error.message);
       }
       this._composer.setBusy(false, this._chat.history.length > 0);
+      this._sending = false;
+      this._updateSaveIcon();
       this._scrollToEnd();
     }
 
+    /**
+     * Saves the chat to the library. Saving the same chat again replaces
+     * its earlier save. The chat's own model then names it.
+     */
+    async _saveChat() {
+      const history = this._chat.history;
+      if (!history.length || this._sending) {
+        this._showNotice(history.length ? "Wait for the reply to finish before saving." : "There is nothing to save yet.");
+        return;
+      }
+      const firstQuestion = history.find((message) => message.role === "user")?.text ?? "";
+      const chat = {
+        id: this._savedChat?.id ?? newChatId(),
+        // Keep the earlier name until the model has named it again
+        title: this._savedChat?.title || firstQuestion.split("\n")[0].slice(0, 60),
+        model: this._chat.chatModel,
+        history: [...history],
+      };
+      try {
+        await saveChat(chat);
+      } catch (error) {
+        this._showNotice(`Could not save the chat: ${error.message}`);
+        return;
+      }
+      this._savedChat = { ...chat, length: history.length };
+      this._updateSaveIcon();
+
+      try {
+        const title = await this._chat?.nameChat();
+        if (!title || !this._chat) return;
+        chat.title = title;
+        await saveChat(chat);
+        if (this._savedChat?.id === chat.id) this._savedChat.title = title;
+        if (this._libraryMenu.isOpen) this._refreshLibrary();
+      } catch (error) {
+        console.warn(`Linux Copilot: could not name the chat: ${error.message}`);
+      }
+    }
+
+    /**
+     * The save button shows a tick while the chat matches its saved copy,
+     * and the save icon again as soon as the chat moves on
+     */
+    _updateSaveIcon() {
+      const saved = this._savedChat && !this._sending && this._savedChat.length === this._chat.history.length;
+      this._saveButton.child.icon_name = saved ? "object-select-symbolic" : "document-save-symbolic";
+      this._saveButton.accessible_name = saved ? "Chat saved" : "Save chat to library";
+    }
+
+    async _refreshLibrary() {
+      let chats;
+      try {
+        chats = await listChats();
+      } catch (error) {
+        chats = [];
+        this._showNotice(`Could not read the saved chats: ${error.message}`);
+      }
+      if (!this._chat) return;
+      fillLibraryMenu(this._libraryList, chats, this._savedChat?.id ?? null, {
+        onOpen: (id) => this._openChat(id),
+        onDelete: async (id) => {
+          try {
+            await deleteChat(id);
+          } catch (error) {
+            this._showNotice(`Could not delete the chat: ${error.message}`);
+          }
+          if (this._savedChat?.id === id) this._savedChat = null;
+          this._updateSaveIcon();
+          this._refreshLibrary();
+        },
+      });
+    }
+
+    /**
+     * Replaces the conversation with a saved chat
+     * @param {string} id - Saved chat
+     */
+    async _openChat(id) {
+      let saved;
+      try {
+        saved = await loadChat(id);
+      } catch (error) {
+        this._showNotice(`Could not open the chat: ${error.message}`);
+        return;
+      }
+      if (!this._chat) return;
+      this._clearChat();
+      this._chat.load(saved.history);
+      this._savedChat = { id: saved.id, title: saved.title, model: saved.model, length: saved.history.length };
+
+      let editing = false;
+      for (const message of saved.history) {
+        if (message.role === "user") {
+          const attachments = message.attachments ?? [];
+          editing = attachments.some((file) => file.editable);
+          this._messages.add_child(userMessage(this._settings, message.text, attachments));
+        } else {
+          const answer = reply(this._settings, false);
+          this._messages.add_child(answer.actor);
+          const attachments = editing ? saved.history[saved.history.indexOf(message) - 1]?.attachments ?? [] : [];
+          answer.finish({ text: message.text, edits: editing ? parseEdits(message.text) : null }, attachments,
+            (text) => this._showNotice(text));
+        }
+      }
+
+      // Carry on with the model the chat was using
+      if (saved.model) {
+        this._chat.model = saved.model;
+        this._modelLabel.text = modelLabel(saved.model);
+      }
+      this._composer.setBusy(false, true);
+      this._updateSaveIcon();
+      this._scrollToEnd(true);
+    }
+
     _clearChat() {
+      this._savedChat = null;
       this._chat.clear();
+      this._updateSaveIcon();
       this._messages.destroy_all_children();
       this._notice = null;
       this._composer.setBusy(false, false);
@@ -300,13 +426,16 @@ export const Indicator = GObject.registerClass(
 
       // Menus use the message box colors
       const menuBackground = rgba(s.get_string("input-container-background-color"), s.get_double("input-container-opacity"));
-      for (const menu of [this._modelMenu, this._settingsMenu]) {
-        menu.box.set_style(`background-color: ${menuBackground}; color: ${s.get_string("text-color")}; ${shadowCss(s)}`);
+      // Menus have no shadow
+      for (const menu of [this._modelMenu, this._libraryMenu, this._settingsMenu]) {
+        menu.box.set_style(`background-color: ${menuBackground}; color: ${s.get_string("text-color")}; box-shadow: none;`);
       }
-      this._modelScroll.set_style(`max-height: ${Math.round(height * 0.6)}px;`);
+      for (const list of [this._modelList, this._libraryList]) {
+        list.scroll.set_style(`max-height: ${Math.round(height * 0.6)}px;`);
+      }
 
       const iconSize = Math.round(16 * s.get_double("button-icon-scale"));
-      [this._clearButton, this._settingsButton].forEach((button) => {
+      this._headerButtons.forEach((button) => {
         button.child.icon_size = iconSize;
       });
       this._composer.applyStyle(padX, height);
@@ -321,6 +450,7 @@ export const Indicator = GObject.registerClass(
       Main.layoutManager.disconnect(this._monitorsId);
       this._chat.stop();
       this._modelMenu.destroy();
+      this._libraryMenu.destroy();
       this._settingsMenu.destroy();
       this._composer.destroy();
       Main.layoutManager.removeChrome(this._panel);

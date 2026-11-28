@@ -19,6 +19,11 @@
   padding: 3px;
 }
 
+/* Theme icons in the header use the same grey as the extension's own icons */
+.copilot-header .copilot-icon-button StIcon {
+  color: #808080;
+}
+
 .copilot-model-button {
   border-radius: 8px;
   padding: 2px 8px;
@@ -338,6 +343,40 @@
   border-radius: 16px;
   border: none;
   padding: 6px;
+  box-shadow: none;
+}
+
+/* Model and library lists: a title, a smaller details line, a search box */
+.copilot-list-title {
+  font-weight: bold;
+}
+
+.copilot-list-details {
+  font-size: 8.5pt;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.copilot-list-inline {
+  spacing: 8px;
+}
+
+.copilot-menu .copilot-search {
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.copilot-search-icon {
+  color: rgba(255, 255, 255, 0.55);
+  padding-right: 6px;
+}
+
+.copilot-menu-empty {
+  padding: 8px 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.copilot-menu .copilot-library-delete {
+  padding: 4px;
 }
 
 .copilot-menu .popup-menu-item {
